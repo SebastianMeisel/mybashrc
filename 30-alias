@@ -25,3 +25,5 @@ alias lsda='find . -maxdepth 1 -type d'  # List all directories (including hidde
 alias lsd="lsda -not -regex '^\./\..*'"  # List directories excluding hidden ones
 
 # Open files with default application (cross-platform)
+alias randpasswd='openssl rand -base64 32'
+{ _ble_edit_exec_gexec__save_lastarg "$@"; } 4>&1 5>&2 &>/dev/null

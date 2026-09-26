@@ -1,0 +1,30 @@
+# ssh-host-aliases.sh
+# Nutzung: source ssh-host-aliases.sh
+
+_ssh_aliases_from_config() {
+    local config="${1:-$HOME/.ssh/config}"
+    local name
+
+    [[ -r "$config" ]] || return 0
+
+    while read -r name; do
+        [[ -z "$name" ]] && continue
+
+        # Keine Aliasse für Wildcards oder Muster
+        [[ "$name" == *"*"* || "$name" == *"?"* || "$name" == *"!"* ]] && continue
+
+        # Nur setzen, wenn weder Kommando/Funktion/Builtin noch Alias existiert
+        if ! command -v -- "$name" >/dev/null 2>&1 && ! alias "$name" >/dev/null 2>&1; then
+            alias "$name=ssh $name"
+        fi
+    done < <(
+        awk '
+            /^[[:space:]]*Host[[:space:]]+/ {
+                for (i = 2; i <= NF; i++) print $i
+            }
+        ' "$config"
+    )
+}
+
+_ssh_aliases_from_config
+unset -f _ssh_aliases_from_config

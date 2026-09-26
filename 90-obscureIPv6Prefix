@@ -4,7 +4,7 @@
 #:
 #:    Behavior:
 #:      1. If `dontObscureIPv6` is set and non-empty, output is passed through unchanged.
-#:      2. Else, if an `obscureIPv6` executable is available in $PATH, use it.
+	#:      2. Else, if an `obscureIPv6` executable is available in $PATH, use it.
 #:      3. Else, fall back to the original sed-based obscurer.
 #:
 #:    The executable is expected to support:
@@ -92,7 +92,8 @@ function obscureIPv6() {
 }
 
 function tracepath() {
-  /usr/sbin/tracepath "$@" | obscureIPv6
+    [[ -x $(which unbuffer ) ]] && unbuffer /usr/sbin/tracepath "$@" | obscureIPv6 && exit 0
+    /usr/sbin/tracepath "$@" | obscureIPv6
 }
 
 function ip() {

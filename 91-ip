@@ -105,7 +105,7 @@ ipbrief() {
 
         if (NF < 3) printf("\n")
     }' \
-    | obscure_IPv6
+    | obscureIPv6
 }
 
 # Safer ping wrapper:
@@ -129,7 +129,7 @@ ping() {
     args+=("$a")
   done
 
-  /usr/bin/ping "${args[@]}" | obscure_IPv6
+  /usr/bin/ping "${args[@]}" | obscureIPv6
 }
 
 
