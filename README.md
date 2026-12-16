@@ -22,18 +22,23 @@ functionality to your bash environment.
 On Fedora or Debian-based systems, run the installer after cloning and
 before loading the snippets. Preview with `--dry-run`, add `--extras`
 for optional applications, or use `-y` to accept package prompts.
-Run as root or with sudo available. The script leaves your dotfiles alone.
+Run as your regular user. The script uses sudo for system packages only.
 
 ```bash
 bash ~/.bashrc.d/install-prerequisites.sh --dry-run
 bash ~/.bashrc.d/install-prerequisites.sh
 ```
 
-The installer tries to install [Atuin](https://docs.atuin.sh/cli/guide/installation/)
-from configured repositories if missing. For `21-atuin`, also set up
-[ble.sh](https://github.com/akinomyoga/ble.sh) at `~/.local/share/blesh/ble.sh`
-or bash-preexec at `~/.bash-preexec.sh`. If skipping history integration,
-rename `21-atuin` to `_21-atuin` before reloading Bash.
+The installer builds a pinned revision of [ble.sh](https://github.com/akinomyoga/ble.sh)
+in a temporary directory and installs it under `~/.local/share/blesh`.
+It prefers the distribution package for [Atuin](https://github.com/atuinsh/atuin).
+If unavailable on x86-64 or ARM64, it verifies the SHA-256 checksum of
+the official v18.28.0 Linux release and installs it as `~/.local/bin/atuin`.
+On other architectures, install Atuin manually if no package is available.
+
+Existing installations are skipped. The installer leaves shell startup
+files and history untouched. The `03-PATH` snippet adds `~/.local/bin`
+to PATH. The `21-atuin` snippet prefers ble.sh over bash-preexec.
 
 ## Installation
 

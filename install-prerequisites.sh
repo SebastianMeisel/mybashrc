@@ -36,7 +36,7 @@ else
 fi
 
 packages=(bash bash-completion bc ca-certificates coreutils diffutils direnv
-          findutils gawk git grep less man-db neovim openssl python3 sed sudo tmux)
+          findutils gawk git grep gzip less make tar man-db neovim openssl python3 sed sudo tmux)
 # Fedora minimal images may already supply curl via curl-minimal.
 if ! type -P curl >/dev/null; then packages+=(curl); fi
 optional=(colordiff wdiff distrobox pipenv xdg-utils file emacs)
@@ -56,6 +56,12 @@ case " ${ID:-} ${ID_LIKE:-} " in
         echo "Unsupported distribution: ${ID:-unknown}. Expected Fedora or Debian family." >&2
         exit 1 ;;
 esac
+
+# User-local files belong to the account that will run Bash.
+if (( EUID == 0 )) && [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]]; then
+    echo "Run without sudo. The script uses sudo for system packages only." >&2
+    exit 1
+fi
 
 admin=()
 if (( EUID != 0 )); then admin=(sudo); fi
@@ -79,19 +85,67 @@ fi
 if [[ $manager == apt-get ]]; then run apt-get update; fi
 run "$manager" install "${flags[@]}" "${packages[@]}"
 
-# Atuin is called at shell startup but isn't packaged on every release.
-if ! type -P atuin >/dev/null; then
+# Pin upstream inputs so a new release cannot silently change the install.
+ble_revision=152942758f567e51fd17bdc7b3783d27b3c476aa
+atuin_version=v18.28.0
+ble_dir="$HOME/.local/share/blesh"
+bin_dir="$HOME/.local/bin"
+
+install_ble() (
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    cd "$work"
+    git init -q
+    git remote add origin https://github.com/akinomyoga/ble.sh.git
+    git fetch --depth=1 origin "$ble_revision"
+    git checkout -q --detach "$ble_revision"
+    git submodule update --init --recursive
+    make install INSDIR="$ble_dir"
+    test -s "$ble_dir/ble.sh"
+)
+
+install_atuin() (
+    arch=$(uname -m)
+    case "$arch" in
+        x86_64) digest=f497f5c9af88c45f2015683330d292939ede572283f86b11bf97102d221e0119 ;;
+        aarch64) digest=8848770807b2a9916d644ab84353f6f897b00ed5f9607d9c06b00d24d48621ba ;;
+        *) echo "No bundled Atuin checksum for $arch. Install Atuin manually." >&2; exit 1 ;;
+    esac
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    cd "$work"
+    asset="atuin-$arch-unknown-linux-musl.tar.gz"
+    echo "Downloading Atuin $atuin_version for $arch from GitHub Releases."
+    curl -fsSL --proto '=https' --retry 3 -o atuin.tar.gz \
+        "https://github.com/atuinsh/atuin/releases/download/$atuin_version/$asset"
+    printf '%s  atuin.tar.gz\n' "$digest" | sha256sum -c -
+    tar -xOzf atuin.tar.gz --no-anchored atuin > atuin
+    chmod 755 atuin
+    ./atuin --version
+    install -Dm755 atuin "$bin_dir/atuin"
+)
+
+if [[ ! -s "$ble_dir/ble.sh" ]]; then
+    if "$preview"; then
+        echo "# Build ble.sh ($ble_revision) from GitHub into $ble_dir"
+    else
+        install_ble
+    fi
+fi
+
+if ! type -P atuin >/dev/null && [[ ! -x "$bin_dir/atuin" ]]; then
     if "$preview"; then
         echo "# If available in the configured repositories:"
         run "$manager" install "${flags[@]}" atuin
-    elif { [[ $manager == apt-get ]] && apt-cache show atuin >/dev/null 2>&1; } ||
+        echo "# Otherwise verify and install Atuin $atuin_version into $bin_dir"
+    elif { [[ $manager == apt-get ]] && LC_ALL=C apt-cache policy atuin |
+            grep -E 'Candidate: [0-9]' >/dev/null; } ||
          { [[ $manager == dnf ]] && dnf list --available atuin >/dev/null 2>&1; }; then
         run "$manager" install "${flags[@]}" atuin
     else
-        echo "Atuin unavailable. Install it separately or disable 21-atuin before reloading Bash." >&2
+        install_atuin
     fi
 fi
-echo "For 21-atuin, see the README for ble.sh or bash-preexec setup."
 if "$extras"; then
     run "$manager" install "${flags[@]}" "${optional[@]}"
 fi

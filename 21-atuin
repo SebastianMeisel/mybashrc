@@ -1,12 +1,10 @@
-# Initialize Atuin shell history tool if not in Globe environment
-# Atuin provides improved shell history with sync and search capabilities
-# Skipped if ~/.globe exists (different environment/configuration)
-if [[ ! -f ~/.globe ]]
-  then 
-    # Load ble.sh
-    [[ -f ~/.local/share/blesh/ble.sh ]] && source ~/.local/share/blesh/ble.sh
-    # Source bash-preexec if available (required for Atuin)
-    [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
-    # Initialize Atuin for bash
+# Skip history integration in Globe and when Atuin is unavailable.
+if [[ ! -f ~/.globe ]] && command -v atuin >/dev/null; then
+    # Atuin needs only one preexec backend. Prefer ble.sh.
+    if [[ -s ~/.local/share/blesh/ble.sh ]]; then
+        source ~/.local/share/blesh/ble.sh
+    elif [[ -f ~/.bash-preexec.sh ]]; then
+        source ~/.bash-preexec.sh
+    fi
     eval "$(atuin init bash)"
 fi
