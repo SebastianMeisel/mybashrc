@@ -19,9 +19,21 @@ functionality to your bash environment.
 
 ## Prerequisites
 
-To use `atuin`{.verbatim} (`21-atuin`{.verbatim}) install
-[ble.sh](https://github.com/akinomyoga/ble.sh) and
-[atuin](https://docs.atuin.sh/cli/guide/installation/).
+On Fedora or Debian-based systems, run the installer after cloning and
+before loading the snippets. Preview with `--dry-run`, add `--extras`
+for optional applications, or use `-y` to accept package prompts.
+Run as root or with sudo available. The script leaves your dotfiles alone.
+
+```bash
+bash ~/.bashrc.d/install-prerequisites.sh --dry-run
+bash ~/.bashrc.d/install-prerequisites.sh
+```
+
+The installer tries to install [Atuin](https://docs.atuin.sh/cli/guide/installation/)
+from configured repositories if missing. For `21-atuin`, also set up
+[ble.sh](https://github.com/akinomyoga/ble.sh) at `~/.local/share/blesh/ble.sh`
+or bash-preexec at `~/.bash-preexec.sh`. If skipping history integration,
+rename `21-atuin` to `_21-atuin` before reloading Bash.
 
 ## Installation
 
@@ -29,7 +41,7 @@ To use `atuin`{.verbatim} (`21-atuin`{.verbatim}) install
     directory:
 
     ``` bash
-    git clone <repository-url> ~/.bashrc.d
+    git clone https://github.com/SebastianMeisel/mybashrc.git ~/.bashrc.d
     ```
 
 2.  Add the following to your `.bashrc`{.verbatim} to source all
@@ -445,18 +457,15 @@ Some scripts depend on others:
 
 ## External Tools
 
-Some scripts require external tools to be installed:
+The default installation covers Git, Bash completion, tmux, Neovim,
+direnv, bc, Python, SSH, networking and common command-line utilities.
+The `--extras` option adds desktop, printing and diff tools, Emacs,
+Distrobox and Pipenv. Availability depends on your release and repositories.
 
-- `05-calc`{.verbatim}: requires `bc`{.verbatim} (calculator)
-- `10-distrowatch`{.verbatim}: requires `distrobox`{.verbatim}
-- `11-eat`{.verbatim}: requires Emacs with Eat terminal emulator
-- `13-fontpreview`{.verbatim}: requires `fontpreview`{.verbatim} utility
-- `19-ntfy`{.verbatim} / `27-update`{.verbatim}: require
-  `curl`{.verbatim} and ntfy.sh service
-- `26-units.sh`{.verbatim}: requires `bc`{.verbatim} (calculator)
-- `28-yt-dlp`{.verbatim}: requires `pipenv`{.verbatim} and
-  `yt-dlp`{.verbatim}
-- `atuin`{.verbatim}: requires Atuin shell history tool
+Set up Eat, fontpreview, pdfbook2, the Arch container and the yt-dlp
+Pipenv environment separately if you use those snippets. Check the
+hard-coded `/usr/sbin/ip` and `/usr/sbin/tracepath` paths in the network
+wrappers if your distribution installs these commands elsewhere.
 
 ## Locale Requirements
 

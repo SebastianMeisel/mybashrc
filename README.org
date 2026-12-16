@@ -16,15 +16,29 @@ Each snippet is a self-contained file that adds specific functionality to your b
 
 * Usage
 
-** Prerequisites 
+** Prerequisites
 
-To use =atuin= (=21-atuin=) install [[https://github.com/akinomyoga/ble.sh][ble.sh]] and [[https://docs.atuin.sh/cli/guide/installation/][atuin]].
+On Fedora or Debian-based systems, run the installer after cloning and
+before loading the snippets. Preview with =--dry-run=, add =--extras=
+for optional applications, or use =-y= to accept package prompts.
+Run as root or with sudo available. The script leaves your dotfiles alone.
+
+#+BEGIN_SRC bash
+bash ~/.bashrc.d/install-prerequisites.sh --dry-run
+bash ~/.bashrc.d/install-prerequisites.sh
+#+END_SRC
+
+The installer tries to install [[https://docs.atuin.sh/cli/guide/installation/][Atuin]]
+from configured repositories if missing. For =21-atuin=, also set up
+[[https://github.com/akinomyoga/ble.sh][ble.sh]] at =~/.local/share/blesh/ble.sh=
+or bash-preexec at =~/.bash-preexec.sh=. If skipping history integration,
+rename =21-atuin= to =_21-atuin= before reloading Bash.
 
 ** Installation
 
  1) Clone the repository to =.bashrc.d= in your Home directory:
     #+BEGIN_SRC bash
-    git clone <repository-url> ~/.bashrc.d
+    git clone https://github.com/SebastianMeisel/mybashrc.git ~/.bashrc.d
     #+END_SRC
 
  2) Add the following to your =.bashrc= to source all numbered scripts:
@@ -364,15 +378,15 @@ Some scripts depend on others:
 
 ** External Tools
 
-Some scripts require external tools to be installed:
-- =05-calc=: requires =bc= (calculator)
-- =10-distrowatch=: requires =distrobox=
-- =11-eat=: requires Emacs with Eat terminal emulator
-- =13-fontpreview=: requires =fontpreview= utility
-- =19-ntfy= / =27-update=: require =curl= and ntfy.sh service
-- =26-units.sh=: requires =bc= (calculator)
-- =28-yt-dlp=: requires =pipenv= and =yt-dlp=
-- =atuin=: requires Atuin shell history tool
+The default installation covers Git, Bash completion, tmux, Neovim,
+direnv, bc, Python, SSH, networking and common command-line utilities.
+The =--extras= option adds desktop, printing and diff tools, Emacs,
+Distrobox and Pipenv. Availability depends on your release and repositories.
+
+Set up Eat, fontpreview, pdfbook2, the Arch container and the yt-dlp
+Pipenv environment separately if you use those snippets. Check the
+hard-coded =/usr/sbin/ip= and =/usr/sbin/tracepath= paths in the network
+wrappers if your distribution installs these commands elsewhere.
 
 ** Locale Requirements
 
